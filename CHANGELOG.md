@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Add Slovenian text for reviews, consent, NPS, and the moderation dashboard.
+  Hosts can use the locale through Rails I18n with no setup changes.
+
 ## 1.1.0 - 2026-10-18
 
 - Add Rails edge CI and experimental Ruby 4.0+ Ractor request support. The host

@@ -172,7 +172,7 @@ Everything is optional; a fresh install works with zero config. Full list with c
 | `mount_path` | `"/testimonials"` | Must match `mount_testimonials at:` in routes. |
 | `rate_limit` | `{ to: 5, within: 60 }` | Rails 7.2+; ignored on 7.1. `nil` disables. |
 
-Turbo Drive and nonce-based CSP work out of the box; the widget config rides in a `type="application/json"` block (data, not code) and the code is a same-origin `src` script. 26 locales ship with the gem, including localized guiding questions.
+Turbo Drive and nonce-based CSP work out of the box; the widget config rides in a `type="application/json"` block (data, not code) and the code is a same-origin `src` script. 27 locales ship with the gem, including localized guiding questions.
 
 ### Common failure modes
 
@@ -208,7 +208,7 @@ bundle exec rubocop             # must be clean
 BUNDLE_GEMFILE=gemfiles/rails_7.1.gemfile bundle exec rake test   # 7.1, 7.2, 8.0, 8.1 in gemfiles/
 ```
 
-Layout: `app/` controllers, models, dashboard views · `lib/testimonials/` config, widget JS/CSS, seeds, engine · `lib/generators/testimonials/` install, nps, prompt_events, tenant · `config/locales/` 26 locales · `test/` minitest, `test/dummy` the host app · `examples/` display snippets for hosts.
+Layout: `app/` controllers, models, dashboard views · `lib/testimonials/` config, widget JS/CSS, seeds, engine · `lib/generators/testimonials/` install, nps, prompt_events, tenant · `config/locales/` 27 locales · `test/` minitest, `test/dummy` the host app · `examples/` display snippets for hosts.
 
 Conventions this codebase holds to — follow them rather than the first thing that works:
 
