@@ -86,7 +86,7 @@ and the things it should not do. It ships inside the gem, so
 | **Display**     | Headless. Your markup, via the models or a JSON API                      |
 | **Deps**        | None. Plain JS — no Tailwind, no Stimulus, no importmap, no build step   |
 | **Auth**        | Lambdas over the raw request — Devise, Rails 8 auth, anything            |
-| **i18n**        | 26 languages, including localized guiding questions                      |
+| **i18n**        | 27 languages, including localized guiding questions                      |
 | **Turbo/CSP**   | Turbo Drive and strict nonce-based CSP out of the box                    |
 
 ## Why self-host it
@@ -222,7 +222,7 @@ end
 
 The questions above the form ("How has %{app} helped you?") fight blank-page
 paralysis — they are prompts, not form fields. By default they come from the
-gem's locale files, so all 26 languages get good questions with your app name
+gem's locale files, so all 27 languages get good questions with your app name
 interpolated.
 
 ```ruby

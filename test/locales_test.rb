@@ -17,7 +17,7 @@ class LocalesTest < ActiveSupport::TestCase
     flatten_keys(YAML.load_file(File.join(LOCALES_DIR, 'testimonials.en.yml')).values.first).sort
 
   test 'ships a useful number of languages' do
-    assert_operator FILES.size, :>=, 26
+    assert_operator FILES.size, :>=, 27
   end
 
   FILES.each do |file|
