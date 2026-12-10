@@ -411,6 +411,15 @@ retention policies.
 Shipping it? [Open a PR](https://github.com/yshmarov/testimonials/pulls) and
 add yourself.
 
+## What it doesn't do
+
+No display UI or embeddable widget (see
+[Rendering what you collect](#rendering-what-you-collect)), no AI features, no
+email invitation campaigns, no rewards or gift cards, no imports from social
+networks, no video effects, watermarks or transcoding, no brand monitoring or
+case studies, no image export for social, and no custom domains. There are no
+team roles: `authorize_admin` is the whole access model.
+
 ## Development
 
 ```bash

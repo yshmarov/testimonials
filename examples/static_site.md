@@ -38,6 +38,6 @@ const stats = await (await fetch("https://app.example.com/testimonials/api/stats
 </div>
 ```
 
-Media URLs (`video_url`, `avatar_url`) point back at the Rails app, which
-redirects to signed Active Storage URLs with Range support — videos play
-directly in a `<video>` tag.
+Media URLs (`video_url`, `poster_url`, `avatar_url`) point back at the Rails
+app, which streams each file after its authorization check, with Range
+support, so videos play directly in a `<video>` tag.

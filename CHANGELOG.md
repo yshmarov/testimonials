@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.1 - 2026-12-03
 
 - Add Slovenian text for reviews, consent, NPS, and the moderation dashboard.
   Hosts can use the locale through Rails I18n with no setup changes.
