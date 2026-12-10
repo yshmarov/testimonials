@@ -70,6 +70,7 @@ de:
       collection_page: "Um Erfahrungsberichte bitten"
       download_video: "Video herunterladen"
       all_kinds: "Alle Arten"
+      kind: "Art"
       search: "Suchen"
       search_placeholder: "Text, Name, E-Mail durchsuchen…"
       rating: "Bewertung"

@@ -70,6 +70,7 @@ pt:
       collection_page: "Pedir depoimentos"
       download_video: "Baixar o vídeo"
       all_kinds: "Todos os tipos"
+      kind: "Tipo"
       search: "Buscar"
       search_placeholder: "Buscar texto, nome, e-mail…"
       rating: "Avaliação"

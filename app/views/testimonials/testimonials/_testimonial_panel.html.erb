@@ -15,7 +15,7 @@
         </dd>
         <% if testimonial.rating %>
           <dt><%= t('testimonials.dashboard.rating', default: 'Rating') %></dt>
-          <dd><span class="stars"><%= '★' * testimonial.rating %><span class="off"><%= '★' * (5 - testimonial.rating) %></span></span></dd>
+          <dd><span class="stars" role="img" aria-label="<%= testimonial.rating %>/5"><%= '★' * testimonial.rating %><span class="off"><%= '★' * (5 - testimonial.rating) %></span></span></dd>
         <% end %>
         <dt><%= t('testimonials.dashboard.from', default: 'From') %></dt>
         <dd>

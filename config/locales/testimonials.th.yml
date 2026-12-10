@@ -70,6 +70,7 @@ th:
       collection_page: "ขอคำรับรอง"
       download_video: "ดาวน์โหลดวิดีโอ"
       all_kinds: "ทุกประเภท"
+      kind: "ประเภท"
       search: "ค้นหา"
       search_placeholder: "ค้นหาข้อความ ชื่อ อีเมล…"
       rating: "คะแนน"

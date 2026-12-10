@@ -70,6 +70,7 @@ it:
       collection_page: "Chiedi testimonianze"
       download_video: "Scarica il video"
       all_kinds: "Tutti i tipi"
+      kind: "Tipo"
       search: "Cerca"
       search_placeholder: "Cerca testo, nome, email…"
       rating: "Valutazione"

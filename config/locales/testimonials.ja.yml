@@ -70,6 +70,7 @@ ja:
       collection_page: "お客様の声を募集"
       download_video: "動画をダウンロード"
       all_kinds: "すべての種類"
+      kind: "種類"
       search: "検索"
       search_placeholder: "テキスト・名前・メールを検索…"
       rating: "評価"

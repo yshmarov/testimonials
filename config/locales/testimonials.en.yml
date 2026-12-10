@@ -70,6 +70,7 @@ en:
       collection_page: "Ask for testimonials"
       download_video: "Download video"
       all_kinds: "All kinds"
+      kind: "Type"
       search: "Search"
       search_placeholder: "Search text, name, email…"
       rating: "Rating"

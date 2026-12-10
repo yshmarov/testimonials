@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.1.2 - 2026-12-11
+
+- Dashboard text and badge colours reach 4.5:1 contrast in light and dark
+  mode. Light mode: muted text is darker (`#5f6673`), and so are the
+  success (`#15803d`) and warning (`#b45309`) fills behind white badge text.
+  Dark mode: the accent and status colours are lighter (`#60a5fa`, `#4ade80`,
+  `#fbbf24`, `#f87171`, `#9aa2ab`) and the text on them is dark, because the
+  same colours are also links and labels on the dark surface, and no single
+  shade passes in both places. Links inside running text are underlined.
+- Star ratings in the dashboard have a text alternative ("4/5"), and the
+  type filter has a name, from a new `testimonials.dashboard.kind` key in
+  every bundled locale (worded as ideasbugs words it). The widget dialog
+  takes its name from the title of the step it shows. In dark mode the
+  widget's links, labels and errors use light colours, and hints in light
+  mode are darker. The dashboard and public form layouts
+  set `lang`, and the public form has a `main` landmark.
+- Costs: the dark dashboard looks different. Primary buttons, the active
+  tab and badges are light with dark text where they were saturated with
+  white text. Badge text now comes from a new `--tml-on-fill` property
+  (white in light mode, `#111418` in dark); a host that restyles badges
+  through the `--tml-*` properties should set it too.
+
 ## 1.1.1 - 2026-12-03
 
 - Add Slovenian text for reviews, consent, NPS, and the moderation dashboard.

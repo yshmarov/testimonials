@@ -27,7 +27,7 @@
 
       <form class="filters" method="get">
         <input type="hidden" name="status" value="<%= @status %>">
-        <select name="kind" data-autosubmit="true">
+        <select name="kind" data-autosubmit="true" aria-label="<%= t('testimonials.dashboard.kind', default: 'Type') %>">
           <option value=""><%= t('testimonials.dashboard.all_kinds', default: 'All kinds') %></option>
           <% Testimonials::Testimonial::KINDS.each do |kind| %>
             <option value="<%= kind %>" <%= 'selected' if kind == @kind %>>
@@ -51,7 +51,7 @@
               <span class="record-main">
                 <span class="record-topline">
                   <% if testimonial.rating %>
-                    <span class="stars"><%= '★' * testimonial.rating %><span class="off"><%= '★' * (5 - testimonial.rating) %></span></span>
+                    <span class="stars" role="img" aria-label="<%= testimonial.rating %>/5"><%= '★' * testimonial.rating %><span class="off"><%= '★' * (5 - testimonial.rating) %></span></span>
                   <% else %>
                     <span class="badge locale"><%= t("testimonials.kinds.#{testimonial.kind}", default: testimonial.kind.humanize) %></span>
                   <% end %>

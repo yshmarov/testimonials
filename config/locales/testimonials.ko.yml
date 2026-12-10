@@ -70,6 +70,7 @@ ko:
       collection_page: "후기 요청하기"
       download_video: "동영상 다운로드"
       all_kinds: "모든 유형"
+      kind: "유형"
       search: "검색"
       search_placeholder: "텍스트, 이름, 이메일 검색…"
       rating: "평점"

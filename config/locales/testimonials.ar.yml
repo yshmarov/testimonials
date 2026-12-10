@@ -70,6 +70,7 @@ ar:
       collection_page: "اطلب شهادات"
       download_video: "تنزيل الفيديو"
       all_kinds: "كل الأنواع"
+      kind: "النوع"
       search: "بحث"
       search_placeholder: "ابحث في النص والاسم والبريد…"
       rating: "التقييم"

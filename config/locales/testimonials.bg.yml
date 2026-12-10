@@ -70,6 +70,7 @@ bg:
       collection_page: "Поискайте отзиви"
       download_video: "Изтегляне на видеото"
       all_kinds: "Всички видове"
+      kind: "Тип"
       search: "Търсене"
       search_placeholder: "Търсете текст, име, имейл…"
       rating: "Оценка"

@@ -70,6 +70,7 @@ lb:
       collection_page: "Frot no Temoignagen"
       download_video: "Video eroflueden"
       all_kinds: "All Zorten"
+      kind: "Typ"
       search: "Sichen"
       search_placeholder: "Text, Numm, E-Mail sichen…"
       rating: "Bewäertung"

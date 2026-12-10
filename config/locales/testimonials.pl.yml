@@ -70,6 +70,7 @@ pl:
       collection_page: "Poproś o opinie"
       download_video: "Pobierz wideo"
       all_kinds: "Wszystkie rodzaje"
+      kind: "Typ"
       search: "Szukaj"
       search_placeholder: "Szukaj tekstu, imienia, e-maila…"
       rating: "Ocena"

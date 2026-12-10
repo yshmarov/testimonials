@@ -70,6 +70,7 @@ vi:
       collection_page: "Xin cảm nhận"
       download_video: "Tải video xuống"
       all_kinds: "Tất cả các loại"
+      kind: "Loại"
       search: "Tìm kiếm"
       search_placeholder: "Tìm văn bản, tên, email…"
       rating: "Đánh giá"

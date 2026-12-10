@@ -70,6 +70,7 @@ nl:
       collection_page: "Vraag om testimonials"
       download_video: "Video downloaden"
       all_kinds: "Alle soorten"
+      kind: "Type"
       search: "Zoeken"
       search_placeholder: "Zoek tekst, naam, e-mail…"
       rating: "Beoordeling"

@@ -70,6 +70,7 @@ ro:
       collection_page: "Cere testimoniale"
       download_video: "Descarcă videoclipul"
       all_kinds: "Toate tipurile"
+      kind: "Tip"
       search: "Căutare"
       search_placeholder: "Căutați text, nume, email…"
       rating: "Notă"

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="<%= I18n.locale %>">
 <head>
   <%# Each page sets its own <title> via content_for; the testimonial page keeps the default. %>
   <title><%= content_for?(:title) ? yield(:title) : t('testimonials.page.title', app: Testimonials.app_name, default: "Share your experience with #{Testimonials.app_name}") %></title>
@@ -13,13 +13,13 @@
     @media (prefers-color-scheme: dark) { body { background: #111418; color: #e6e8ea; } }
     .container { max-width: 640px; margin: 0 auto; padding: 48px 16px 64px; }
     h1 { font-size: 28px; text-align: center; margin: 0 0 8px; }
-    .subtitle { text-align: center; color: #6b7280; margin: 0 0 32px; }
+    .subtitle { text-align: center; color: #5f6673; margin: 0 0 32px; }
     @media (prefers-color-scheme: dark) { .subtitle { color: #9aa2ab; } }
   </style>
 </head>
 <body>
-  <div class="container">
+  <main class="container">
     <%= yield %>
-  </div>
+  </main>
 </body>
 </html>

@@ -70,6 +70,7 @@ tr:
       collection_page: "Görüş isteyin"
       download_video: "Videoyu indir"
       all_kinds: "Tüm türler"
+      kind: "Tür"
       search: "Ara"
       search_placeholder: "Metin, ad, e-posta ara…"
       rating: "Puan"

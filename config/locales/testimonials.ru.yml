@@ -70,6 +70,7 @@ ru:
       collection_page: "Попросить отзывы"
       download_video: "Скачать видео"
       all_kinds: "Все типы"
+      kind: "Тип"
       search: "Поиск"
       search_placeholder: "Искать текст, имя, почту…"
       rating: "Оценка"

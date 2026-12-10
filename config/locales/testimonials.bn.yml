@@ -70,6 +70,7 @@ bn:
       collection_page: "প্রশংসাপত্র চান"
       download_video: "ভিডিও ডাউনলোড করুন"
       all_kinds: "সব ধরন"
+      kind: "ধরন"
       search: "খুঁজুন"
       search_placeholder: "লেখা, নাম, ইমেইল খুঁজুন…"
       rating: "রেটিং"

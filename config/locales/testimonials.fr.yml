@@ -70,6 +70,7 @@ fr:
       collection_page: "Demander des témoignages"
       download_video: "Télécharger la vidéo"
       all_kinds: "Tous les types"
+      kind: "Type"
       search: "Rechercher"
       search_placeholder: "Rechercher texte, nom, e-mail…"
       rating: "Note"

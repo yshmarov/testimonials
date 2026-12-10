@@ -70,6 +70,7 @@ el:
       collection_page: "Ζητήστε μαρτυρίες"
       download_video: "Λήψη βίντεο"
       all_kinds: "Όλα τα είδη"
+      kind: "Τύπος"
       search: "Αναζήτηση"
       search_placeholder: "Αναζήτηση κειμένου, ονόματος, email…"
       rating: "Βαθμολογία"

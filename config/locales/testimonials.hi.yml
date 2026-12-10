@@ -70,6 +70,7 @@ hi:
       collection_page: "प्रशंसापत्र माँगें"
       download_video: "वीडियो डाउनलोड करें"
       all_kinds: "सभी प्रकार"
+      kind: "प्रकार"
       search: "खोजें"
       search_placeholder: "टेक्स्ट, नाम, ईमेल खोजें…"
       rating: "रेटिंग"

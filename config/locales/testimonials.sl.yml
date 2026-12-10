@@ -70,6 +70,7 @@ sl:
       collection_page: "Zbiraj izjave"
       download_video: "Prenesi video"
       all_kinds: "Vse vrste"
+      kind: "Vrsta"
       search: "Iskanje"
       search_placeholder: "Iščite po besedilu, imenu ali e-poštnem naslovu…"
       rating: "Ocena"

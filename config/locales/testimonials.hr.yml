@@ -70,6 +70,7 @@ hr:
       collection_page: "Zatražite osvrte"
       download_video: "Preuzmi video"
       all_kinds: "Sve vrste"
+      kind: "Vrsta"
       search: "Traži"
       search_placeholder: "Pretraži tekst, ime, e-mail…"
       rating: "Ocjena"
