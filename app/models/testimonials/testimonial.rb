@@ -30,12 +30,13 @@ module Testimonials
     # FK into the host's tables. See Testimonials.config.tenant.
     scope :for_tenant, ->(tenant) { where(tenant: tenant.presence) }
 
-    scope :newest_first, -> { order(id: :desc) }
+    # By time, not by id: a host's uuid keys have no order.
+    scope :newest_first, -> { order(created_at: :desc, id: :desc) }
     scope :approved, -> { where(status: 'approved') }
     # What the read API serves: approved by an admin AND consented by the
     # customer. Both, always.
     scope :publishable, -> { approved.where(consent_given: true) }
-    scope :featured_first, -> { order(featured: :desc, id: :desc) }
+    scope :featured_first, -> { order(featured: :desc, created_at: :desc, id: :desc) }
 
     def pending? = status == 'pending'
     def approved? = status == 'approved'
