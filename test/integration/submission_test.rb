@@ -219,4 +219,39 @@ class SubmissionTest < ActionDispatch::IntegrationTest
     assert_response :created
     assert_equal 1, Testimonials::Testimonial.count
   end
+
+  test 'a guest testimonial that fills the honeypot looks saved and is dropped' do
+    notified = false
+    Testimonials.config.on_submit = ->(_testimonial) { notified = true }
+
+    assert_no_difference -> { Testimonials::Testimonial.count } do
+      assert_no_difference -> { Testimonials::PromptEvent.count } do
+        post '/testimonials', params: { website: 'https://spam.example', testimonial: { body: 'Buy now', rating: 5 } }
+      end
+    end
+
+    assert_response :created
+    assert_empty response.body
+    assert_not notified
+    assert_nil cookies[:testimonials_vid]
+  end
+
+  test 'a signed-in user is never dropped by the honeypot' do
+    Testimonials.config.current_user = ->(_request) { fake_user }
+
+    assert_difference -> { Testimonials::Testimonial.count }, 1 do
+      post '/testimonials', params: { website: 'autofilled', testimonial: { body: 'Real review', rating: 5 } }
+    end
+  end
+
+  test 'an empty honeypot is an ordinary submission, and the gate still comes first' do
+    assert_difference -> { Testimonials::Testimonial.count }, 1 do
+      post '/testimonials', params: { website: '', testimonial: { body: 'Real review', rating: 5 } }
+    end
+
+    Testimonials.config.enabled = ->(_request) { false }
+    post '/testimonials', params: { website: 'spam', testimonial: { body: 'Buy now' } }
+
+    assert_response :forbidden
+  end
 end

@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
 module Testimonials
-  # Root of the STAFF surface: the testimonial queue and the NPS pages.
+  # Root of the STAFF surface: the testimonial queue, the NPS pages and the
+  # JSON that draws them.
   #
   # Inherits from `config.base_controller_class` — by default a plain
   # ActionController::Base, which is why `authorize_admin` exists. Point it at
@@ -16,6 +17,10 @@ module Testimonials
   # demand a staff session from a member leaving a review.
   class DashboardController < Testimonials.base_controller
     include RequestContext
+
+    # Named explicitly: Rails only includes an engine's helpers by itself when
+    # the superclass is ActionController::Base, not a host's base controller.
+    helper DashboardHelper
 
     # A host base controller brings its own layout, and declaring one here would
     # override it — the dashboard would render in the gem's standalone shell

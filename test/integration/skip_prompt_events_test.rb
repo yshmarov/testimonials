@@ -90,7 +90,11 @@ class SkipPromptEventsTest < ActionDispatch::IntegrationTest
 
     get '/testimonials'
     assert_response :ok
-    assert_includes response.body, 'Wonderful tool'
+    assert_select '#tml-inbox'
+
+    get '/testimonials/dashboard/testimonials'
+    assert_response :ok
+    assert_equal(['Wonderful tool'], response.parsed_body['testimonials'].map { |row| row['excerpt'] })
 
     get '/testimonials/new'
     assert_response :ok

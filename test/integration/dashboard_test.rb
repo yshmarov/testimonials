@@ -7,6 +7,11 @@ class DashboardTest < ActionDispatch::IntegrationTest
     @testimonial = Testimonials::Testimonial.create!(kind: 'text', body: 'Wonderful tool', name: 'Ada', rating: 4)
   end
 
+  # The block dashboard.js reads, parsed.
+  def dashboard_config
+    JSON.parse(css_select('script[data-testimonials-dashboard]').first.text)
+  end
+
   test 'is forbidden without authorize_admin' do
     get '/testimonials'
     assert_response :forbidden
@@ -21,10 +26,14 @@ class DashboardTest < ActionDispatch::IntegrationTest
 
     assert_equal({ controller: 'testimonials/testimonials', action: 'show', id: uuid },
                  engine.recognize_path("/#{uuid}", method: :get))
-    assert_equal({ controller: 'testimonials/testimonials', action: 'update', id: uuid },
-                 engine.recognize_path("/#{uuid}", method: :patch))
-    assert_equal({ controller: 'testimonials/testimonials', action: 'destroy', id: uuid },
-                 engine.recognize_path("/#{uuid}", method: :delete))
+    assert_equal({ controller: 'testimonials/queue', action: 'show', id: uuid },
+                 engine.recognize_path("/dashboard/testimonials/#{uuid}", method: :get))
+    assert_equal({ controller: 'testimonials/queue', action: 'update', id: uuid },
+                 engine.recognize_path("/dashboard/testimonials/#{uuid}", method: :patch))
+    assert_equal({ controller: 'testimonials/queue', action: 'destroy', id: uuid },
+                 engine.recognize_path("/dashboard/testimonials/#{uuid}", method: :delete))
+    assert_equal({ controller: 'testimonials/nps_queue', action: 'show', id: uuid },
+                 engine.recognize_path("/dashboard/nps_responses/#{uuid}", method: :get))
     assert_equal({ controller: 'testimonials/media', action: 'video', id: uuid },
                  engine.recognize_path("/#{uuid}/video", method: :get))
   end
@@ -39,13 +48,28 @@ class DashboardTest < ActionDispatch::IntegrationTest
     assert_equal 'testimonials/widgets', engine.recognize_path('/widget.js', method: :get)[:controller]
     assert_equal 'testimonials/nps_responses', engine.recognize_path('/nps_responses', method: :get)[:controller]
     assert_equal 'testimonials/api/testimonials', engine.recognize_path('/api/testimonials', method: :get)[:controller]
+    assert_equal 'testimonials/queue', engine.recognize_path('/dashboard/testimonials', method: :get)[:controller]
+    assert_equal({ controller: 'testimonials/queue', action: 'token' },
+                 engine.recognize_path('/dashboard/testimonials/token', method: :get))
+    assert_equal({ controller: 'testimonials/nps_queue', action: 'token' },
+                 engine.recognize_path('/dashboard/nps_responses/token', method: :get))
   end
 
-  test 'serves the dashboard helper script and stylesheet as same-origin static assets' do
+  # The staff JSON carries emails and needs CSRF, so it must not share a
+  # namespace with the public read API, which skips CSRF and can send open CORS.
+  test 'the staff JSON is not in the public api namespace' do
+    engine = Testimonials::Engine.routes
+
+    assert_equal 'testimonials/queue', engine.recognize_path('/dashboard/testimonials', method: :get)[:controller]
+    assert_raises(ActionController::RoutingError) { engine.recognize_path('/api/testimonials', method: :patch) }
+    assert_raises(ActionController::RoutingError) { engine.recognize_path('/api/nps_responses', method: :get) }
+  end
+
+  test 'serves the dashboard script and stylesheet as same-origin static assets' do
     get '/testimonials/dashboard.js'
     assert_response :ok
     assert_equal 'text/javascript', response.media_type
-    assert_includes response.body, 'data-confirm'
+    assert_includes response.body, 'script[data-'
 
     get '/testimonials/dashboard.css'
     assert_response :ok
@@ -79,14 +103,55 @@ class DashboardTest < ActionDispatch::IntegrationTest
     get '/testimonials'
     assert_includes response.body, 'name="csp-nonce"'
     assert_includes response.body, 'href="/testimonials/dashboard.css?v='
-    assert_includes response.body, 'src="/testimonials/dashboard.js?v='
+    assert_select 'script[src^="/testimonials/dashboard.js?v="][nonce]'
     refute_includes response.body, '<style>'
     refute_includes response.body, 'onchange='
-    assert_includes response.body, 'data-autosubmit'
+    refute_includes response.body, 'onsubmit='
 
     get "/testimonials/#{@testimonial.id}"
     refute_includes response.body, 'onsubmit='
-    assert_includes response.body, 'data-confirm'
+  end
+
+  test 'the index is a shell that dashboard.js fills' do
+    as_admin!
+
+    get '/testimonials', params: { testimonial_id: @testimonial.id, status: 'approved' }
+
+    assert_response :ok
+    assert_select '#tml-inbox:empty'
+    assert_includes response.body, 'tml-index"'
+    assert_equal ['testimonials', 'index', '/testimonials/dashboard', '/testimonials'],
+                 dashboard_config.values_at('section', 'mode', 'api', 'index_path')
+    assert_equal 'Approved', dashboard_config.dig('strings', 'statuses', 'approved')
+    assert_equal 'Approve', dashboard_config.dig('strings', 'move_to_approved')
+    assert_predicate dashboard_config['csrf_token'], :present?
+    assert_not_includes response.body, 'Wonderful tool'
+  end
+
+  test 'the NPS index is a shell, and its config names the NPS list' do
+    as_admin!
+
+    get '/testimonials/nps_responses'
+
+    assert_response :ok
+    assert_select '#tml-inbox:empty'
+    assert_includes response.body, 'tml-nps-index'
+    assert_equal ['nps', 'index', '/testimonials/dashboard', '/testimonials/nps_responses'],
+                 dashboard_config.values_at('section', 'mode', 'api', 'index_path')
+    assert_equal 'No comment', dashboard_config.dig('strings', 'no_comment')
+  end
+
+  test 'a label cannot close the config block early' do
+    as_admin!
+    I18n.backend.eager_load! # or loading the files later would undo the override
+    I18n.backend.store_translations(:en, testimonials: { dashboard: { empty: '</script><b>' } })
+
+    get '/testimonials'
+
+    assert_equal '</script><b>', dashboard_config.dig('strings', 'empty')
+    assert_not_includes response.body, '</script><b>'
+  ensure
+    I18n.reload!
   end
 
   test 'dashboard can render inside a host admin layout' do
@@ -97,15 +162,14 @@ class DashboardTest < ActionDispatch::IntegrationTest
 
     assert_response :ok
     assert_includes response.body, 'data-host-admin-layout="testimonials"'
-    assert_includes response.body, 'Wonderful tool'
+    assert_select '#tml-inbox'
     # The share link lives on the page, not in the gem's nav, so a host layout
     # keeps it.
     assert_includes response.body, 'http://www.example.com/testimonials/new'
 
     # The assets are the whole point. They used to be declared in the gem's
-    # layout, so replacing it left the dashboard unstyled with its delete
-    # confirmations and auto-submitting filter dead — and this test still
-    # passed, because the dummy host layout renders neither.
+    # layout, so replacing it left the dashboard unstyled and empty — and this
+    # test still passed, because the dummy host layout renders neither.
     assert_includes response.body, 'href="/testimonials/dashboard.css?v='
     assert_includes response.body, 'src="/testimonials/dashboard.js?v='
     # And the wrapper the stylesheet scopes itself to.
@@ -156,93 +220,36 @@ class DashboardTest < ActionDispatch::IntegrationTest
     refute_includes response.body, '/testimonials/nps/new'
   end
 
-  test 'lists testimonials by status tab' do
-    as_admin!
-    get '/testimonials'
-    assert_includes response.body, 'Wonderful tool'
-    assert_includes response.body, "testimonial_id=#{@testimonial.id}"
-
-    get '/testimonials', params: { status: 'approved' }
-    refute_includes response.body, 'Wonderful tool'
-  end
-
-  test 'index can render a selected testimonial beside the list' do
-    as_admin!
-
-    get '/testimonials', params: { testimonial_id: @testimonial.id }
-
-    assert_response :ok
-    assert_includes response.body, 'dashboard-shell has-selected'
-    assert_includes response.body, 'record-row active'
-    assert_select '.detail-panel > .panel-head', false
-    assert_select '.detail-panel dl dt', text: 'Status'
-    assert_select '.detail-panel dl dt', text: 'Rating'
-    assert_includes response.body, 'Wonderful tool'
-    assert_includes response.body, 'Best line'
-    assert_operator response.body.rindex('Ada'), :<, response.body.rindex('Wonderful tool')
-    assert_operator response.body.rindex('Wonderful tool'), :<, response.body.rindex('Approve')
-  end
-
-  test 'shows one testimonial independently' do
+  test 'one testimonial has a page of its own, and an unknown one is a 404' do
     as_admin!
 
     get "/testimonials/#{@testimonial.id}"
 
     assert_response :ok
     assert_includes response.body, 'tml-show"'
-    assert_includes response.body, 'Wonderful tool'
-    assert_includes response.body, 'Best line'
+    assert_equal ['testimonials', 'show', @testimonial.id],
+                 dashboard_config.values_at('section', 'mode', 'record_id')
+    assert_includes response.body, "/ ##{@testimonial.id}"
+
+    get '/testimonials/0'
+
+    assert_response :not_found
   end
 
-  test 'searches text, name, and email' do
+  test 'the NPS score and its guide stay on the page, outside the JSON' do
     as_admin!
-    get '/testimonials', params: { q: 'wonder' }
-    assert_includes response.body, 'Wonderful tool'
+    [10, 10, 0].each { |score| Testimonials::NpsResponse.create!(score: score, comment: "Comment for #{score}") }
 
-    get '/testimonials', params: { q: 'nothing-matches' }
-    refute_includes response.body, 'Wonderful tool'
-  end
-
-  test 'approves, features, picks best lines, and deletes' do
-    as_admin!
-    patch "/testimonials/#{@testimonial.id}", params: { testimonial: { status: 'approved' } }
-    assert_equal 'approved', @testimonial.reload.status
-
-    patch "/testimonials/#{@testimonial.id}", params: { testimonial: { featured: true } }
-    assert @testimonial.reload.featured
-
-    patch "/testimonials/#{@testimonial.id}", params: { testimonial: { best_line: 'Wonderful' } }
-    assert_equal 'Wonderful', @testimonial.reload.quote
-
-    delete "/testimonials/#{@testimonial.id}"
-    assert_equal 0, Testimonials::Testimonial.count
-  end
-
-  test 'shows the NPS tab with the score' do
-    as_admin!
-    [10, 10, 0].each { |score| Testimonials::NpsResponse.create!(score: score, comment: "c#{score}") }
-    get '/testimonials/nps_responses'
-    assert_includes response.body, 'c10'
-    assert_includes response.body, 'response_id='
-    # 2 promoters, 1 detractor of 3 → 67 - 33 = 33 (rounded)
-    assert_includes response.body, '33'
-  end
-
-  test 'NPS index can render a selected response beside the list' do
-    as_admin!
-    nps_response = Testimonials::NpsResponse.create!(score: 10, comment: 'Superb', name: 'Ada')
-
-    get '/testimonials/nps_responses', params: { response_id: nps_response.id }
+    get '/testimonials/nps_responses', params: { response_id: 1 }
 
     assert_response :ok
-    assert_includes response.body, 'dashboard-shell has-selected'
-    assert_includes response.body, 'record-row active'
-    assert_includes response.body, 'Superb'
-    assert_includes response.body, 'Ada'
-    assert_operator response.body.rindex('Ada'), :<, response.body.rindex('Superb')
+    # 2 promoters, 1 detractor of 3 → 67 - 33 = 33 (rounded)
+    assert_select '.stat-nps b', text: '33'
+    assert_select 'i.nps-marker[data-nps-marker="33"]'
+    assert_not_includes response.body, 'Comment for'
   end
 
-  test 'shows one NPS response independently' do
+  test 'one NPS response has a page of its own, and an unknown one is a 404' do
     as_admin!
     nps_response = Testimonials::NpsResponse.create!(score: 10, comment: 'Superb', name: 'Ada')
 
@@ -250,8 +257,11 @@ class DashboardTest < ActionDispatch::IntegrationTest
 
     assert_response :ok
     assert_includes response.body, 'tml-show"'
-    assert_includes response.body, 'Superb'
-    assert_includes response.body, 'Ada'
+    assert_equal ['nps', 'show', nps_response.id], dashboard_config.values_at('section', 'mode', 'record_id')
+
+    get '/testimonials/nps_responses/0'
+
+    assert_response :not_found
   end
 
   # A comment containing a comma used to be split as if it were a selector list,

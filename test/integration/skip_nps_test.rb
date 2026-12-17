@@ -25,8 +25,13 @@ class SkipNpsTest < ActionDispatch::IntegrationTest
     get '/testimonials'
 
     assert_response :ok
-    assert_includes response.body, 'Wonderful tool'
+    assert_select '#tml-inbox'
     refute_includes response.body, 'nps_responses'
+
+    get '/testimonials/dashboard/testimonials'
+
+    assert_response :ok
+    assert_equal(['Wonderful tool'], response.parsed_body['testimonials'].map { |row| row['excerpt'] })
   end
 
   test 'the NPS pages are gone rather than broken' do
@@ -37,6 +42,13 @@ class SkipNpsTest < ActionDispatch::IntegrationTest
 
     get '/testimonials/nps_responses/1'
     assert_response :not_found
+
+    ['/testimonials/dashboard/nps_responses', '/testimonials/dashboard/nps_responses/token',
+     '/testimonials/dashboard/nps_responses/1'].each do |path|
+      get path
+      assert_response :not_found, path
+      assert_equal ['Not found'], response.parsed_body['errors'], path
+    end
 
     get '/testimonials/nps/new'
     assert_response :not_found

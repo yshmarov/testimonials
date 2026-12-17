@@ -21,6 +21,17 @@ Testimonials::Engine.routes.draw do
     get 'stats', to: 'stats#show'
   end
 
+  # The dashboard's JSON (QueueController, NpsQueueController): every read and
+  # write it makes. dashboard.js draws the testimonials and NPS pages from it.
+  # Not under api/: that namespace is public and skips CSRF, and this one
+  # carries emails. Each token route is declared before its :id.
+  scope :dashboard, as: :dashboard do
+    get 'testimonials/token', to: 'queue#token', as: :testimonials_token
+    resources :testimonials, controller: 'queue', only: %i[index show update destroy]
+    get 'nps_responses/token', to: 'nps_queue#token', as: :nps_responses_token
+    resources :nps_responses, controller: 'nps_queue', only: %i[index show]
+  end
+
   # Media by testimonial id, gated (admin, author, or public_api + publishable).
   get ':id/video', to: 'media#video', as: :testimonial_video
   get ':id/poster', to: 'media#poster', as: :testimonial_poster
@@ -42,7 +53,7 @@ Testimonials::Engine.routes.draw do
   # inherits config.base_controller_class. Sharing one controller would put a
   # host's admin authentication in front of a member leaving a review.
   post '', to: 'submissions#create', as: :submissions
-  resources :testimonials, path: '', only: %i[index show update destroy]
+  resources :testimonials, path: '', only: %i[index show]
 
   root to: 'testimonials#index'
 end

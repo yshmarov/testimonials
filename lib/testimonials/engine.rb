@@ -15,10 +15,6 @@ module Testimonials
       ActiveSupport.on_load(:before_ractorize) { Testimonials::RactorSupport.prepare! }
     end
 
-    rake_tasks do
-      load File.expand_path('../tasks/testimonials_tasks.rake', __dir__)
-    end
-
     initializer 'testimonials.helpers' do
       ActiveSupport.on_load(:action_view) do
         include Testimonials::WidgetHelper

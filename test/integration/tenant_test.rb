@@ -38,10 +38,10 @@ module Testimonials
       approved!(body: 'Globex testimonial', tenant: 'globex').update!(status: 'pending')
       as_admin!
 
-      get '/testimonials', params: { tenant: 'acme' }
+      get '/testimonials/dashboard/testimonials', params: { tenant: 'acme' }
       assert_response :ok
-      assert_includes response.body, 'Acme testimonial'
-      assert_not_includes response.body, 'Globex testimonial'
+      assert_equal(['Acme testimonial'], response.parsed_body['testimonials'].map { |row| row['excerpt'] })
+      assert_equal 1, response.parsed_body['counts']['pending']
     end
 
     test 'an admin cannot open, edit, or delete another tenant record' do
@@ -51,12 +51,44 @@ module Testimonials
       get "/testimonials/#{other.id}", params: { tenant: 'acme' }
       assert_response :not_found
 
-      patch "/testimonials/#{other.id}", params: { tenant: 'acme', testimonial: { featured: true } }
+      get "/testimonials/dashboard/testimonials/#{other.id}", params: { tenant: 'acme' }
       assert_response :not_found
+      assert_equal ['Not found'], response.parsed_body['errors']
 
-      delete "/testimonials/#{other.id}", params: { tenant: 'acme' }
+      patch "/testimonials/dashboard/testimonials/#{other.id}",
+            params: { tenant: 'acme', testimonial: { featured: true } }
+      assert_response :not_found
+      assert_not other.reload.featured
+
+      delete "/testimonials/dashboard/testimonials/#{other.id}", params: { tenant: 'acme' }
       assert_response :not_found
       assert Testimonial.exists?(other.id)
+    end
+
+    test "another tenant's activity does not move the list's token" do
+      as_admin!
+      token = lambda do
+        get '/testimonials/dashboard/testimonials/token', params: { tenant: 'acme' }
+        response.parsed_body['token']
+      end
+      before = token.call
+
+      approved!(body: 'Globex testimonial', tenant: 'globex')
+      assert_equal before, token.call
+
+      approved!(body: 'Acme testimonial', tenant: 'acme')
+      assert_not_equal before, token.call
+    end
+
+    test 'an NPS response of another tenant is a 404, on the page and in the JSON' do
+      other = NpsResponse.create!(score: 9, comment: 'Globex only', tenant: 'globex')
+      as_admin!
+
+      get "/testimonials/dashboard/nps_responses/#{other.id}", params: { tenant: 'acme' }
+      assert_response :not_found
+
+      get "/testimonials/nps_responses/#{other.id}", params: { tenant: 'acme' }
+      assert_response :not_found
     end
 
     # --- read API is scoped --------------------------------------------------
@@ -111,7 +143,10 @@ module Testimonials
       get '/testimonials/nps_responses', params: { tenant: 'acme' }
       assert_response :ok
       # One promoter in acme, the globex detractor is not counted.
-      assert_includes response.body, '1'
+      assert_select '.stat-nps b', text: '100'
+
+      get '/testimonials/dashboard/nps_responses', params: { tenant: 'acme' }
+      assert_equal([9], response.parsed_body['nps_responses'].map { |row| row['score'] })
     end
 
     # --- media isolation -----------------------------------------------------

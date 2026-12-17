@@ -1,10 +1,9 @@
 <% content_for :body_class, 'tml-show' %>
 
-<%= render layout: 'testimonials/shared/dashboard' do %>
+<%= render layout: 'testimonials/shared/dashboard',
+           locals: { dashboard: testimonials_dashboard_config(:testimonials, 'show', record_id: @testimonial.id) } do %>
   <div class="breadcrumb">
     <%= link_to t('testimonials.dashboard.title', default: 'Testimonials'), root_path %>
     / #<%= @testimonial.id %>
   </div>
-
-  <%= render 'testimonial_panel', testimonial: @testimonial %>
 <% end %>

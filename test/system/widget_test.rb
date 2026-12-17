@@ -42,4 +42,59 @@ class WidgetSystemTest < ApplicationSystemTestCase
     assert_text 'This is the clearest Rails workflow I have used.'
     assert_no_text 'grace@example.com'
   end
+
+  # The dialog's focus trap wraps at the last control it finds, so the hidden
+  # field has to come before the buttons, or Tab from Send walks into it.
+  test 'the honeypot comes before the buttons of the dialog\'s forms' do
+    Testimonials.config.video = false
+    Testimonials.config.avatars = false
+    visit '/sample'
+
+    click_button 'Open NPS'
+    within('#tml-overlay') { click_button '9' }
+    assert_selector '#tml-overlay input[name=website]', visible: :all
+    assert_equal 'Send', last_control_in_dialog
+
+    visit '/sample'
+    click_button 'Leave a review'
+    find('#tml-overlay .tml-star[aria-label="Rate 5 of 5"]').click
+    assert_selector '#tml-overlay input[name=website]', visible: :all
+    assert_equal 'Send', last_control_in_dialog
+    assert_equal false, page.evaluate_script("document.querySelector('#tml-overlay input[name=website]').tabIndex >= 0")
+  end
+
+  test 'a bot that fills the honeypot is told thank you, and nothing is stored' do
+    Testimonials.config.video = false
+    visit '/testimonials/new'
+    page.execute_script("document.querySelector('input[name=website]').value = 'https://spam.example'")
+
+    fill_in 'Your testimonial', with: 'Buy cheap watches'
+    fill_in 'Your name', with: 'Bot'
+    fill_in 'Your email', with: 'bot@example.com'
+    click_button 'Send'
+
+    assert_text 'Thank you so much!'
+    assert_equal(0, Testimonials::Testimonial.uncached { Testimonials::Testimonial.count })
+  end
+
+  test 'a bot that fills the honeypot on the NPS page is not counted' do
+    visit '/testimonials/nps/new'
+    click_button '3'
+    page.execute_script("document.querySelector('input[name=website]').value = 'https://spam.example'")
+    click_button 'Send'
+
+    assert_text 'Thank you so much!'
+    assert_equal(0, Testimonials::NpsResponse.uncached { Testimonials::NpsResponse.count })
+  end
+
+  private
+
+  def last_control_in_dialog
+    page.evaluate_script(<<~JS)
+      (function () {
+        var all = document.querySelectorAll("#tml-overlay button, #tml-overlay select, #tml-overlay textarea, #tml-overlay input, #tml-overlay a[href], #tml-overlay video");
+        return all[all.length - 1].textContent;
+      })()
+    JS
+  end
 end

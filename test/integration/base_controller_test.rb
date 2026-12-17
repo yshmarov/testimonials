@@ -36,8 +36,9 @@ class BaseControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test 'both dashboard controllers are staff-gated through the shared root' do
-    [Testimonials::TestimonialsController, Testimonials::NpsResponsesController].each do |controller|
+  test 'every dashboard controller is staff-gated through the shared root' do
+    [Testimonials::TestimonialsController, Testimonials::NpsResponsesController,
+     Testimonials::QueueController, Testimonials::NpsQueueController].each do |controller|
       assert_equal Testimonials::DashboardController, controller.superclass
     end
   end
