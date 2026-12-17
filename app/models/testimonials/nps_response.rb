@@ -6,7 +6,8 @@ module Testimonials
     validates :score, presence: true, inclusion: { in: 0..10 }
 
     scope :for_tenant, ->(tenant) { where(tenant: tenant.presence) }
-    scope :newest_first, -> { order(id: :desc) }
+    # By time, not by id: a host's uuid keys have no order.
+    scope :newest_first, -> { order(created_at: :desc, id: :desc) }
 
     def promoter? = score >= 9
     def passive? = score.between?(7, 8)

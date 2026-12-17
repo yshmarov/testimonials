@@ -25,6 +25,18 @@ class QueueTest < ActionDispatch::IntegrationTest
     response.parsed_body['token']
   end
 
+  # A host's uuid keys carry no order, so the list may not lean on ids.
+  test 'the list is newest first by time, whatever the ids say' do
+    create_testimonial(body: 'newest')
+    create_testimonial(body: 'older', created_at: 1.day.ago)
+    Testimonials::NpsResponse.create!(score: 9, comment: 'newest')
+    Testimonials::NpsResponse.create!(score: 9, comment: 'older', created_at: 1.day.ago)
+
+    assert_equal %w[newest older], excerpts
+    assert_equal %w[newest older], Testimonials::Testimonial.featured_first.pluck(:body)
+    assert_equal %w[newest older], Testimonials::NpsResponse.newest_first.pluck(:comment)
+  end
+
   test 'every endpoint is behind authorize_admin' do
     testimonial = create_testimonial
     nps_response = Testimonials::NpsResponse.create!(score: 9)
