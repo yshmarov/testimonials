@@ -75,11 +75,11 @@ class DashboardSystemTest < ApplicationSystemTestCase
 
     fill_in 'testimonial[best_line]', with: 'Wonderful'
     click_button 'Save'
+    assert_selector '.best-line-save:focus'
     assert_field 'testimonial[best_line]', with: 'Wonderful'
     assert_selector '.detail-panel .message', text: 'Wonderful tool'
     assert_equal 'Wonderful', @testimonial.reload.best_line
     assert_current_path "/testimonials?testimonial_id=#{@testimonial.id}"
-    assert_equal 'best-line-save', page.evaluate_script('document.activeElement.className.split(" ").pop()')
   end
 
   test 'a change keeps the panel scrolled, and the keyboard, where they were' do
@@ -113,6 +113,7 @@ class DashboardSystemTest < ApplicationSystemTestCase
   test 'the list picks up new testimonials without losing focus or the open one' do
     visit "/testimonials?testimonial_id=#{@testimonial.id}"
     assert_selector '.detail-panel'
+    assert_selector '.record-row'
     page.execute_script("document.querySelector('.record-row').focus()")
 
     create_testimonial(body: 'Just arrived')
