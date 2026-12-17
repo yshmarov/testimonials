@@ -220,7 +220,30 @@ class RactorRequestsTest < Minitest::Test
       assert_equal 403, status, body
       status, _, body = request('GET', '/testimonials', headers: { 'HTTP_X_ADMIN' => 'yes' })
       assert_equal 200, status, body
+      assert_includes body, 'data-testimonials-dashboard'
+      status, _, body = request('GET', '/testimonials/nps_responses', headers: { 'HTTP_X_ADMIN' => 'yes' })
+      assert_equal 200, status, body
     end
+  end
+
+  def test_the_dashboard_reads_and_writes_one_testimonial
+    record = Testimonials::Testimonial.create!(kind: 'text', body: 'triage', tenant: 'triage')
+    nps_response = Testimonials::NpsResponse.create!(score: 9, comment: 'nps triage', tenant: 'triage')
+    headers = { 'HTTP_X_ADMIN' => 'yes', 'HTTP_X_TENANT' => 'triage' }
+    path = "/testimonials/dashboard/testimonials/#{record.id}"
+    status, _, body = request('GET', path, headers: headers)
+    assert_equal 200, status, body
+    assert_equal 'triage', JSON.parse(body).dig('testimonial', 'body')
+    status, _, body = request('PATCH', path, params: { testimonial: { status: 'approved' } }, headers: headers)
+    assert_equal 200, status, body
+    assert_predicate record.reload, :approved?
+    status, _, body = request('GET', "/testimonials/#{record.id}", headers: headers)
+    assert_equal 200, status, body
+    status, _, body = request('GET', "/testimonials/dashboard/nps_responses/#{nps_response.id}", headers: headers)
+    assert_equal 200, status, body
+    assert_equal 'nps triage', JSON.parse(body).dig('nps_response', 'comment')
+    status, _, body = request('GET', path, headers: { 'HTTP_X_ADMIN' => 'yes', 'HTTP_X_TENANT' => 'elsewhere' })
+    assert_equal 404, status, body
   end
 
   def test_submissions_resolve_auth_tenant_and_notification_callbacks
@@ -234,7 +257,8 @@ class RactorRequestsTest < Minitest::Test
       assert_equal 'ractor@example.com', record.email
       assert_equal 'notification ran', record.title_company
     end
-    status, _, body = request('GET', '/testimonials', headers: { 'HTTP_X_ADMIN' => 'yes', 'HTTP_X_TENANT' => 'alpha' })
+    status, _, body = request('GET', '/testimonials/dashboard/testimonials',
+                              headers: { 'HTTP_X_ADMIN' => 'yes', 'HTTP_X_TENANT' => 'alpha' })
     assert_equal 200, status, body
     assert_includes body, 'Ractor alpha'
     refute_includes body, 'Ractor beta'

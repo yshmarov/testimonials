@@ -1,5 +1,41 @@
 # Changelog
 
+## 1.2.0 - 2026-12-17
+
+- The dashboard is drawn in the browser by `dashboard.js` from JSON, the way
+  livechat's inbox is, on both pages: the testimonial queue and the NPS list.
+  It looks the same, at the same URLs (`/testimonials`, `?testimonial_id=`,
+  `/testimonials/:id`, `/testimonials/nps_responses`, `?response_id=`), with
+  these differences:
+  - Opening a record, filtering, searching and changing tabs happen in place,
+    and Back and Forward walk through them.
+  - Approving, archiving, featuring and saving a best line keep the panel where
+    it is, instead of reloading the page.
+  - The lists pick up new and changed records by themselves, every 15 seconds
+    while the tab is in front. On the NPS page the score card above the list
+    is drawn once, so it needs a reload to catch up.
+  - Times are in the reader's own time zone and language.
+  - Web addresses and emails in a testimonial are links. Testimonials are still
+    never rendered as HTML.
+  - When the session or its CSRF token has expired, the page reloads once
+    instead of failing.
+- The guest forms carry a honeypot: a field hidden from people and screen
+  readers, in the widget's testimonial and NPS forms and on the public pages
+  that use them. A guest submission that fills it gets the usual success
+  response and is dropped, with no row, no prompt-event, and no `on_submit` or
+  `on_detractor`. Signed-in users are not checked.
+- Fixed: the list looked up each testimonial's video with a query of its own.
+- Fixed: `testimonials:seed_demo` ran twice per call, because the engine loaded
+  its task file on top of the copy Rails already loads from `lib/tasks`.
+- Costs: the dashboard now needs JavaScript. The form endpoints the old pages
+  used are gone, all private: `PATCH` and `DELETE /testimonials/:id`. From Ruby,
+  use `testimonial.update!` and `#destroy!`. The JSON under
+  `<mount>/dashboard/` is private too and may change in any release; it is not
+  part of `/api`, which is untouched, and unlike it, it needs the CSRF token and
+  carries emails. No migration and no initializer change. The honeypot stops
+  bots that fill every field, not one that posts to the endpoint directly; the
+  rate limit is still the defence against that.
+
 ## 1.1.3 - 2026-12-11
 
 - Fixed: on Rails main, `ractorize!` failed at boot for an app with an

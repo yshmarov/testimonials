@@ -2,6 +2,8 @@
 
 module Testimonials
   class NpsController < ApplicationController
+    include Honeypot
+
     before_action :require_enabled
     before_action :require_nps
 
@@ -10,6 +12,8 @@ module Testimonials
         render_rate_limited
       })
     end
+
+    before_action :discard_honeypot
 
     def create
       nps = NpsResponse.new(nps_params)
@@ -31,6 +35,10 @@ module Testimonials
     end
 
     private
+
+    def honeypot_response
+      render json: { offer_testimonial: false }, status: :created
+    end
 
     def require_nps
       head :forbidden unless Testimonials.config.nps

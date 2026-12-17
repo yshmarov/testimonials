@@ -8,6 +8,8 @@ module Testimonials
   # staff session. The dashboard's read/triage actions live in
   # TestimonialsController, which does inherit it.
   class SubmissionsController < ApplicationController
+    include Honeypot
+
     before_action :require_enabled
 
     # Throttle the public endpoint per IP so one user or bot can't flood the
@@ -19,6 +21,10 @@ module Testimonials
         render_rate_limited
       })
     end
+
+    # After the gate and the throttle, so a bot that trips either is answered
+    # as it would be anywhere else.
+    before_action :discard_honeypot
 
     def create
       testimonial = build_testimonial
@@ -42,6 +48,10 @@ module Testimonials
     end
 
     private
+
+    def honeypot_response
+      head :created
+    end
 
     # One review per signed-in user: a re-submission edits their existing
     # review in place (the App Store model). The edit goes back through

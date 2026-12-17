@@ -95,9 +95,47 @@ class NpsTest < ActionDispatch::IntegrationTest
     get "/testimonials/nps_responses/#{response_record.id}"
     assert_response :not_found
 
+    get '/testimonials/dashboard/nps_responses'
+    assert_response :not_found
+    assert_equal ['Not found'], response.parsed_body['errors']
+
     # And the dashboard nav does not offer a link to them.
     get '/testimonials'
     assert_response :ok
     refute_includes response.body, 'nps_responses'
+  end
+
+  test 'a guest score that fills the honeypot gets a real answer and is dropped' do
+    answered = []
+    Testimonials.config.on_submit = ->(nps) { answered << nps }
+    Testimonials.config.on_detractor = ->(nps) { answered << nps }
+
+    assert_no_difference -> { Testimonials::NpsResponse.count } do
+      assert_no_difference -> { Testimonials::PromptEvent.count } do
+        post '/testimonials/nps', params: { website: 'https://spam.example', nps: { score: 1, comment: 'Buy now' } }
+      end
+    end
+
+    assert_response :created
+    assert_equal({ 'offer_testimonial' => false }, response.parsed_body)
+    assert_empty answered
+    assert_nil cookies[:testimonials_vid]
+  end
+
+  test 'a signed-in user is never dropped by the honeypot' do
+    Testimonials.config.current_user = ->(_request) { fake_user }
+
+    assert_difference -> { Testimonials::NpsResponse.count }, 1 do
+      post '/testimonials/nps', params: { website: 'autofilled', nps: { score: 9 } }
+    end
+    assert response.parsed_body['offer_testimonial']
+  end
+
+  test 'the honeypot does not reach past config.nps' do
+    Testimonials.config.nps = false
+
+    post '/testimonials/nps', params: { website: 'spam', nps: { score: 9 } }
+
+    assert_response :forbidden
   end
 end
