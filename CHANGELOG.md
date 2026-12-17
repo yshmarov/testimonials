@@ -5,7 +5,8 @@
 - Fixed: in an app that keys its tables with uuids, testimonials (in the queue
   and from `/api/testimonials`) and NPS responses were listed in random order,
   because "newest first" went by id. It now goes by when they were written.
-- Costs: none. Rows you imported with an older `created_at` now sort by it.
+- Costs: rows you imported with an older `created_at` now sort by it, with integer
+  ids too. No migration.
 
 ## 1.2.0 - 2026-12-17
 
