@@ -87,6 +87,7 @@ and the things it should not do. It ships inside the gem, so
 | **Deps**        | None. Plain JS — no Tailwind, no Stimulus, no importmap, no build step   |
 | **Auth**        | Lambdas over the raw request — Devise, Rails 8 auth, anything            |
 | **i18n**        | 27 languages, including localized guiding questions                      |
+| **Theme**       | Follows your page's CSS `color-scheme`, or the system if it has none     |
 | **Turbo/CSP**   | Turbo Drive and strict nonce-based CSP out of the box                    |
 
 ## Why self-host it
