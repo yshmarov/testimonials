@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.2.2 - 2026-12-31
+
+- Fixed: the widget was light or dark as the visitor's system is, even on a
+  page with its own theme switch, so an app set to dark could show a white
+  dialog. It now follows the page's CSS `color-scheme`, which daisyUI declares
+  with each theme. A page that declares nothing, or `light dark`, still follows
+  the system. A switch that changes an attribute or class on `<html>` applies
+  at once, also to an open dialog.
+- Costs: a page that declares only `color-scheme: light` now gets a light
+  widget for visitors whose system is dark, where it was dark before. A theme
+  switch that only toggles a class has to declare `color-scheme` too. The
+  dashboard still follows the system.
+
 ## 1.2.1 - 2026-12-17
 
 - Fixed: in an app that keys its tables with uuids, testimonials (in the queue
